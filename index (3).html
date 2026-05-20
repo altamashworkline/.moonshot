@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Notes for Moonshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #faf8f3;
+    --bg-deep: #f3f0e8;
+    --ink: #1a1814;
+    --ink-soft: #4a4640;
+    --ink-faint: #8a857c;
+    --accent: #e63946;
+    --accent-soft: rgba(230, 57, 70, 0.08);
+    --accent-glow: rgba(230, 57, 70, 0.18);
+    --line: rgba(26, 24, 20, 0.08);
+    --line-2: rgba(26, 24, 20, 0.15);
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Inter', -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+  a { color: inherit; }
+
+  .wrap { max-width: 800px; margin: 0 auto; padding: 0 24px; }
+
+  /* ====================================================
+     LANDING PAGE — only the two tabs, nothing else
+     ==================================================== */
+  .landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 24px;
+    position: relative;
+    transition: opacity 0.5s ease;
+  }
+  .landing.hidden {
+    display: none;
+  }
+
+  .landing-header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  .landing-header .brand-tag {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .landing-header h1 {
+    font-family: var(--serif);
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+    color: var(--ink);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .landing-header h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .landing-header .lede {
+    margin-top: 24px;
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .choice-row {
+    max-width: 920px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .choice-card {
+    cursor: pointer;
+    background: var(--bg);
+    border: 2px solid var(--line-2);
+    border-radius: 20px;
+    padding: 40px 34px;
+    text-align: left;
+    font-family: var(--sans);
+    color: var(--ink-soft);
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    position: relative;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .choice-card:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(26, 24, 20, 0.1);
+  }
+  .choice-card .num {
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    font-style: italic;
+    margin-bottom: 24px;
+    display: block;
+  }
+  .choice-card .label {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+    margin-bottom: 16px;
+  }
+  .choice-card .sub {
+    font-size: 14px;
+    color: var(--ink-faint);
+    line-height: 1.5;
+    margin-top: auto;
+    font-style: italic;
+  }
+  .choice-card .arrow {
+    position: absolute;
+    bottom: 28px;
+    right: 28px;
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .choice-card:hover .arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .landing-footer {
+    margin-top: 60px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 720px) {
+    .choice-row { grid-template-columns: 1fr; }
+    .choice-card { min-height: auto; padding: 32px 26px; }
+    .landing { padding: 40px 24px; }
+  }
+
+  /* ====================================================
+     SHARED PAGE STYLES (used by both Full + TLDR)
+     ==================================================== */
+
+  /* Top nav (appears only after a tab is chosen) */
+  nav.top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    background: rgba(250, 248, 243, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+    display: none;
+  }
+  nav.top.visible { display: block; }
+  nav.top .row {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  nav.top .brand {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  nav.top .switch-btn {
+    background: transparent;
+    border: 1px solid var(--line-2);
+    color: var(--ink-soft);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  nav.top .switch-btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  nav.top .switch-btn .icon { margin-right: 6px; }
+
+  /* Hero */
+  header.hero {
+    padding: 130px 0 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero .tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+  }
+  header.hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(40px, 7vw, 84px);
+    line-height: 1.0;
+    letter-spacing: -0.035em;
+    font-weight: 400;
+    margin-bottom: 36px;
+  }
+  header.hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  header.hero .signoff {
+    font-size: 13px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    margin-top: 24px;
+  }
+  header.hero .signoff strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  section.block {
+    padding: 100px 0;
+    position: relative;
+  }
+  section.block + section.block { border-top: 1px solid var(--line); }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(34px, 4.5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+    margin-bottom: 28px;
+    max-width: 700px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+  .section-lede {
+    font-size: 19px;
+    color: var(--ink-soft);
+    max-width: 620px;
+    line-height: 1.55;
+  }
+
+  /* Floating tabs (Loves) — Full version only */
+  .float-stage {
+    position: relative;
+    margin-top: 64px;
+    min-height: 480px;
+    padding: 40px 0;
+  }
+  .float-tab {
+    position: absolute;
+    background: var(--bg);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 8px 32px rgba(26, 24, 20, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+    animation: floaty 6s ease-in-out infinite;
+    max-width: 380px;
+  }
+  .float-tab:hover {
+    transform: translateY(-6px) rotate(0deg) !important;
+    box-shadow: 0 16px 40px rgba(26, 24, 20, 0.12);
+    z-index: 10;
+  }
+  .float-tab .n {
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--accent);
+    line-height: 1;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+  .float-tab .t {
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.3;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .float-tab.t1 { top: 0; left: 0; transform: rotate(-2deg); animation-delay: 0s; }
+  .float-tab.t2 { top: 40px; right: 0; transform: rotate(1.5deg); animation-delay: 0.5s; }
+  .float-tab.t3 { top: 130px; left: 60px; transform: rotate(2deg); animation-delay: 1s; }
+  .float-tab.t4 { top: 200px; right: 40px; transform: rotate(-1deg); animation-delay: 1.5s; }
+  .float-tab.t5 { top: 290px; left: 0; transform: rotate(1deg); animation-delay: 2s; }
+  .float-tab.t6 { top: 360px; right: 20px; transform: rotate(-1.5deg); animation-delay: 2.5s; }
+  @keyframes floaty {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+  }
+
+  .pullquote {
+    margin-top: 100px;
+    padding: 50px 0 20px;
+    border-top: 1px solid var(--line);
+  }
+  .pullquote p {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.2;
+    color: var(--ink);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    max-width: 760px;
+  }
+  .pullquote p em { color: var(--accent); font-style: italic; }
+
+  @media (max-width: 720px) {
+    .float-stage { min-height: auto; padding: 0; }
+    .float-tab {
+      position: relative;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      transform: rotate(0deg) !important;
+      animation: none;
+      max-width: none;
+      margin-bottom: 16px;
+    }
+    .pullquote { margin-top: 40px; padding-top: 40px; }
+  }
+
+  /* Trends */
+  .trends-bg { background: var(--bg-deep); }
+  .trend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    margin-top: 64px;
+  }
+  .trend {
+    padding: 32px 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .trend .big {
+    font-family: var(--serif);
+    font-size: 64px;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    font-weight: 400;
+    margin-bottom: 16px;
+  }
+  .trend .what {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .trend .src {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .trend .src a {
+    color: var(--ink-faint);
+    text-decoration: underline;
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+    word-break: break-all;
+  }
+  .trend .src a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+  .insight {
+    margin-top: 80px;
+    padding: 40px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 4px;
+  }
+  .insight .l {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .insight p {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--bg);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    margin-bottom: 16px;
+  }
+  .insight p:last-child { margin-bottom: 0; }
+  .insight p em { color: var(--accent); font-style: italic; }
+  .insight .problems { margin-top: 24px; display: grid; gap: 12px; }
+  .insight .problems .p {
+    padding: 16px 20px;
+    background: rgba(250, 248, 243, 0.05);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--bg);
+  }
+  .insight .problems .p strong {
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-right: 8px;
+  }
+  @media (max-width: 600px) {
+    .insight { padding: 28px; }
+    .insight p { font-size: 19px; }
+  }
+
+  /* Idea bank intro */
+  .bank-intro {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(230, 57, 70, 0.03) 100%);
+    border: 1px solid var(--accent-glow);
+    border-radius: 16px;
+    padding: 40px 36px;
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .bank-intro::before {
+    content: 'THE IDEA BANK';
+    position: absolute;
+    top: -10px;
+    left: 32px;
+    background: var(--bg);
+    padding: 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .bank-intro p {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.6vw, 26px);
+    line-height: 1.35;
+    color: var(--ink);
+    font-weight: 400;
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+  }
+  .bank-intro p:last-child { margin-bottom: 0; }
+  .bank-intro p em { color: var(--accent); font-style: italic; }
+  .bank-intro p.aside {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+  .bank-intro p.small {
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    font-style: normal;
+  }
+
+  /* Ideas */
+  .idea {
+    padding: 64px 0;
+    border-top: 1px solid var(--line);
+  }
+  .idea:first-of-type { border-top: none; padding-top: 40px; }
+  .idea .head {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .idea .head .num {
+    font-family: var(--serif);
+    font-size: 64px;
+    line-height: 0.9;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    font-weight: 400;
+  }
+  .idea h3 {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3.2vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+    margin-bottom: 20px;
+  }
+  .idea h3 em { color: var(--accent); font-style: italic; }
+  .idea .punch {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--accent);
+    margin-bottom: 22px;
+    line-height: 1.4;
+  }
+  .idea .desc {
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    margin-bottom: 18px;
+  }
+  .idea .desc strong { color: var(--ink); font-weight: 500; }
+  .idea .smallnote {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-faint);
+    margin-top: -4px;
+    margin-bottom: 18px;
+  }
+
+  .fft {
+    margin-top: 24px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .fft summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 18px 24px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+  .fft summary::-webkit-details-marker { display: none; }
+  .fft summary::after {
+    content: '+';
+    margin-left: auto;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 400;
+    transition: transform 0.25s ease;
+  }
+  .fft[open] summary::after { transform: rotate(45deg); }
+  .fft .content { padding: 0 24px 24px; }
+  .fft ul { list-style: none; }
+  .fft ul li {
+    padding: 14px 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    border-top: 1px solid rgba(230, 57, 70, 0.18);
+  }
+  .fft ul li::before {
+    content: '↳ ';
+    color: var(--accent);
+    margin-right: 8px;
+  }
+
+  .generate-section {
+    padding: 80px 0;
+    text-align: center;
+    border-top: 1px solid var(--line);
+  }
+  .generate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 36px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 100px;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-style: italic;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 400;
+  }
+  .generate-btn:hover:not(:disabled) {
+    background: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(230, 57, 70, 0.25);
+  }
+  .generate-btn .spark {
+    display: inline-block;
+    font-size: 22px;
+    animation: sparkle 2s ease-in-out infinite;
+  }
+  @keyframes sparkle {
+    0%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
+    50% { transform: rotate(180deg) scale(1.2); opacity: 0.7; }
+  }
+
+  .generate-reveal {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.8s ease, opacity 0.5s ease, margin-top 0.5s ease;
+    margin-top: 0;
+  }
+  .generate-reveal.shown {
+    max-height: 3000px;
+    opacity: 1;
+    margin-top: 64px;
+  }
+
+  .surprise-idea {
+    text-align: left;
+    background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 100%);
+    border: 1px solid var(--accent-glow);
+    border-radius: 16px;
+    padding: 48px 40px;
+    position: relative;
+  }
+  .surprise-idea::before {
+    content: '✨ NEW IDEA';
+    position: absolute;
+    top: -12px;
+    left: 32px;
+    background: var(--accent);
+    color: var(--bg);
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    font-weight: 500;
+  }
+  .surprise-idea .placeholder {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faint);
+    margin-bottom: 16px;
+  }
+  .surprise-idea h3 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.5vw, 38px);
+    line-height: 1.15;
+    margin-bottom: 24px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .surprise-idea h3 em { color: var(--accent); font-style: italic; }
+  .surprise-idea .desc {
+    font-size: 17px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    margin-bottom: 18px;
+  }
+  .surprise-idea .desc strong { color: var(--ink); font-weight: 500; }
+  .surprise-idea .pricing-line {
+    margin: 24px 0;
+    padding: 20px 24px;
+    background: var(--bg);
+    border-radius: 8px;
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .surprise-idea .pricing-line em { color: var(--accent); font-style: italic; }
+
+  footer.close {
+    padding: 120px 0 80px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+  footer.close .big {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4.5vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+    max-width: 700px;
+    font-weight: 400;
+  }
+  footer.close .big em { color: var(--accent); font-style: italic; }
+  footer.close .punchline {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(22px, 3vw, 30px);
+    color: var(--accent);
+    margin-bottom: 32px;
+    line-height: 1.3;
+  }
+  footer.close .video-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+    margin-bottom: 48px;
+  }
+  footer.close .video-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  footer.close .meta {
+    font-size: 13px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* TLDR-specific */
+  .tldr-loves-list {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+    margin-top: 64px;
+  }
+  .tldr-loves-list li {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--ink);
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.3;
+  }
+  .tldr-loves-list li .n {
+    color: var(--accent);
+    font-style: italic;
+    flex-shrink: 0;
+    min-width: 32px;
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    animation: fadeInUp 0.6s ease;
+  }
+  .view.active { display: block; }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    header.hero { padding: 100px 0 70px; }
+    section.block { padding: 64px 0; }
+    .idea { padding: 48px 0; }
+    .idea .head .num { font-size: 52px; }
+    .surprise-idea { padding: 36px 26px; }
+    .bank-intro { padding: 32px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================== -->
+<!-- LANDING PAGE — ONLY THE TWO CHOICES -->
+<!-- ============================================== -->
+<section class="landing" id="landing">
+  <div class="landing-header">
+    <span class="brand-tag">Notes for Moonshot · May 2026</span>
+    <h1>Before you go in, <em>choose your speed.</em></h1>
+    <p class="lede">Same notes. Two ways to read them.</p>
+  </div>
+
+  <div class="choice-row">
+    <div class="choice-card" onclick="openView('full')">
+      <div>
+        <span class="num">01.</span>
+        <div class="label">Read the full version.</div>
+      </div>
+      <div class="sub">For the kind of person who actually reads the menu before ordering.</div>
+      <span class="arrow">→</span>
+    </div>
+
+    <div class="choice-card" onclick="openView('tldr')">
+      <div>
+        <span class="num">02.</span>
+        <div class="label">The average human attention span is 8 seconds.</div>
+      </div>
+      <div class="sub">Click here for TLDR.</div>
+      <span class="arrow">→</span>
+    </div>
+  </div>
+
+  <div class="landing-footer">
+    From Altamash · For Tanmay & Devaiah
+  </div>
+</section>
+
+<!-- ============================================== -->
+<!-- TOP NAV (hidden until a choice is made) -->
+<!-- ============================================== -->
+<nav class="top" id="topnav">
+  <div class="row">
+    <div class="brand">Notes for Moonshot</div>
+    <button class="switch-btn" onclick="goBack()">
+      <span class="icon">←</span>Back to choice
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================== -->
+<!-- ============== FULL VERSION ============== -->
+<!-- ============================================== -->
+<div class="view" id="view-full">
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="tag">May 2026</div>
+      <h1>Where could Moonshot go next when they are already on the <em>moon?</em></h1>
+      <div class="signoff">From <strong>Altamash</strong></div>
+    </div>
+  </header>
+
+  <section class="block">
+    <div class="wrap reveal">
+      <div class="section-label">Part one</div>
+      <h2 class="section-title">What Moonshot <em>actually</em> likes doing.</h2>
+      <p class="section-lede">Every idea that follows clears this bar. If it doesn't fit here, it doesn't belong.</p>
+
+      <div class="float-stage">
+        <div class="float-tab t1"><div class="n">01</div><div class="t">Making things, not managing them.</div></div>
+        <div class="float-tab t2"><div class="n">02</div><div class="t">Work that gets talked about.</div></div>
+        <div class="float-tab t3"><div class="n">03</div><div class="t">Betting on cultural moments early.</div></div>
+        <div class="float-tab t4"><div class="n">04</div><div class="t">Crazy collaborations.</div></div>
+        <div class="float-tab t5"><div class="n">05</div><div class="t">Format experimentation.</div></div>
+        <div class="float-tab t6"><div class="n">06</div><div class="t">Strong opinions in public.</div></div>
+      </div>
+
+      <div class="pullquote">
+        <p>"Every agency wants to be Moonshot. <em>But what does Moonshot want?"</em></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block trends-bg">
+    <div class="wrap reveal">
+      <div class="section-label">Part two</div>
+      <h2 class="section-title">What's <em>actually</em> happening in Indian advertising right now.</h2>
+      <p class="section-lede">Four shifts that matter for what you plan next.</p>
+
+      <div class="trend-grid">
+        <div class="trend">
+          <div class="big">01</div>
+          <div class="what">Over 70% of D2C brands use Meta as their primary customer acquisition channel, even as the ecosystem grapples with rising costs and creative saturation. 62% of founders cite 'creative fatigue' as their biggest growth bottleneck.</div>
+          <div class="src"><a href="https://www.storyboard18.com/brand-marketing/54-of-d2c-brands-spend-up-to-25-of-marketing-budgets-on-influencers-85597.htm" target="_blank" rel="noopener">Storyboard18</a></div>
+        </div>
+        <div class="trend">
+          <div class="big">02</div>
+          <div class="what">Brands scaling profitably in 2026 are shifting Meta's share of total marketing spend from 70–80% down to 40–50%, with the freed budget moving into always-on brand work.</div>
+          <div class="src"><a href="https://adtric.com/brand-marketing-is-quietly-creeping-back-into-indian-performance-budgets/" target="_blank" rel="noopener">Adtric</a></div>
+        </div>
+        <div class="trend">
+          <div class="big">03</div>
+          <div class="what">India's AI video generation market is valued at USD 34.7 million in 2026, growing fast.</div>
+          <div class="src"><a href="https://www.chasingillusions.com/blog/ai-social-media-video-company-india" target="_blank" rel="noopener">Chasing Illusions</a></div>
+        </div>
+        <div class="trend">
+          <div class="big">04</div>
+          <div class="what">Performance data shows AI ads convert at 85–95% of traditional ad rates when properly executed.</div>
+          <div class="src"><a href="https://atomcomm.in/ai-ad-creation-vs-traditional-production-cost/" target="_blank" rel="noopener">Atom</a></div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <div class="l">What's the chase</div>
+        <p>D2C scaling brands and traditional FMCG are trying to solve <em>two problems</em>:</p>
+        <div class="problems">
+          <div class="p"><strong>A.</strong> Be relevant and visible.</div>
+          <div class="p"><strong>B.</strong> Nobody who can actually write knows how to operate at this new pace.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="section-label">Part three</div>
+        <h2 class="section-title">The Idea Bank.</h2>
+      </div>
+
+      <div class="bank-intro reveal">
+        <p>Moonshot doesn't have to become an agency, build a new business from scratch, or scale by hiring.</p>
+        <p class="aside">(2 boxes of pizza and with the money saved, Moonshot parties in Ibiza.)</p>
+        <p>Each idea is pointed towards a buyer Moonshot <em>doesn't currently address.</em></p>
+        <p class="small">A "Food for thought" section sits under each idea, with the objections that are worth thinking through together.</p>
+      </div>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">01</div></div>
+        <h3>AI films. A new volume vertical. <em>God-level work at God speed, with God-powered AI.</em></h3>
+        <p class="punch">Economies of scale is the game here.</p>
+        <p class="desc">Moonshot is already exploring films that can be produced through AI. Turn it into a contained product pipeline sitting under the Moonshot brand but operationally separate from hero film production. Same writing brain. Completely different unit economics.</p>
+        <p class="desc">Tiered pricing, tight delivery windows. Founders only step in on scripts and direction approval. The whole production layer runs without consuming founder calendar.</p>
+        <p class="desc"><strong>Bulk deals:</strong> 5 films × ₹1Cr. One month delivery. Best creative minds on it. Zero capital till project gets commissioned.</p>
+        <details class="fft">
+          <summary>Food for thought</summary>
+          <div class="content">
+            <ul>
+              <li>Will all clients want AI-based films? Do we lose out on production and writing fees on the existing book?</li>
+              <li>What if clients want just the script. How do the economics work then?</li>
+              <li>Does this take away from Moonshot's creative production expertise as it's known today?</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">02</div></div>
+        <h3>Brand voice as a <em>standalone product.</em></h3>
+        <p class="punch">You are already doing the hard research. Might as well charge for it.</p>
+        <p class="desc">Brand voice is Moonshot's 'A-Game'. Every brand film has created a voice that didn't exist before. Currently it's delivered through a film but the brand peaks and hits the ceiling, not knowing how to sustain it.</p>
+        <p class="desc">Bundle brand voice, tone, and foundation alongside the film. The client gets a blueprint of what works and what to avoid. Brand sees Moonshot as a go-to for everything content and not just hero brand films.</p>
+        <p class="desc"><strong>Fractional CMO does the work.</strong> Founders only come in for the strategy sign-off.</p>
+      </article>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">03</div></div>
+        <h3>Content strategy for <em>D2C-first brands.</em></h3>
+        <p class="punch">Why shouldn't brands get it from people who have already cracked the game?</p>
+        <p class="desc">D2C brands have performance heads and brand heads. They have no one connecting brand voice, content thesis, and execution.</p>
+        <p class="desc">The deliverable is built like a <strong>manifesto and roadmap</strong>, not a Big 4 consultant deck — 50 slides of gyaan with zero actionable.</p>
+        <p class="desc"><strong>Per project: ₹45–50L.</strong> Upside: Moonshot also does the production now that they have told the brand what spaces to explore.</p>
+        <p class="smallnote">Note: Base-level consultancy firms charge ₹35–40L for 2–3 months of engagement.</p>
+      </article>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">04</div></div>
+        <h3>Creator-led content creation.</h3>
+        <p class="punch">Buzzing quality control — for brands that can't crack creator content alone.</p>
+        <p class="desc">Big traditional brands HUL, etc. are losing to D2C brands partly because they can't crack creator-led content. Their agencies can't do it. Influencer agencies do volume but no taste. Millions of views without the right narrative is attention grabbed and wasted.</p>
+        <p class="desc"><strong>Moonshot owns the brand's creator content operations end-to-end.</strong> Each month: 10 pieces of content, scripted by Moonshot, distributed through Moonshot-selected creators. Strategy + scripts + creator orchestration.</p>
+        <p class="desc">This is whitespace because <em>nobody else has both the writing ability and a track record of viral content.</em></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="generate-section">
+    <div class="wrap">
+      <div class="reveal">
+        <p style="font-family: var(--serif); font-size: 22px; font-style: italic; color: var(--ink-soft); margin-bottom: 28px; line-height: 1.4;">
+          One more, just for fun.
+        </p>
+        <button class="generate-btn" onclick="revealIdea('full')">
+          <span class="spark">✦</span>
+          Click here to generate a new IP idea
+          <span class="spark">✦</span>
+        </button>
+      </div>
+
+      <div class="generate-reveal" id="ideaReveal-full">
+        <div class="surprise-idea">
+          <div class="placeholder">It's called <strong style="color: var(--accent); font-style: normal;">Notes</strong> (placeholder name)</div>
+          <h3>The painful truth: by the time a brand briefs an agency, <em>80% of the bad decisions are already locked in.</em></h3>
+          <p class="desc">Wrong product. Wrong audience. Wrong claim.</p>
+          <p class="desc"><strong>Where does Moonshot come in?</strong></p>
+          <p class="desc">They can tell a founder: <em>"Your problem isn't your ad. It's that nobody wants to buy what you are selling, the way you are selling it."</em></p>
+          <p class="desc">Sell that conversation as a paid product.</p>
+          <div class="pricing-line">
+            <em>8 hours.</em> Moonshot in the room. <em>₹10L flat.</em> 10 founders a year.
+          </div>
+          <p class="desc">End of the year: package it into a branded content series.</p>
+          <details class="fft" style="margin-top: 28px;">
+            <summary>Food for thought</summary>
+            <div class="content">
+              <ul>
+                <li>Will founders pay this much for a workshop?</li>
+                <li>Is it a classroom now? You already tell them what their brand is and isn't during briefing conversations for free.</li>
+                <li>Should the founders spend time on this rather than writing more?</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="close">
+    <div class="wrap">
+      <div class="big">This is a starting point for a conversation about what Moonshot <em>becomes next.</em></div>
+      <div class="punchline">Moonshot. Industry mein sabki dukaan band karne ke baad:</div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/ToA2bbGulcg" title="Moonshot reference" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="meta">Altamash · May 2026 · Notes for Moonshot</div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ============================================== -->
+<!-- ============== TLDR VERSION ============== -->
+<!-- ============================================== -->
+<div class="view" id="view-tldr">
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="tag">May 2026 · TLDR</div>
+      <h1>Where could Moonshot go next when they are already on the <em>moon?</em></h1>
+      <div class="signoff">From <strong>Altamash</strong></div>
+    </div>
+  </header>
+
+  <section class="block">
+    <div class="wrap reveal">
+      <div class="section-label">Part one</div>
+      <h2 class="section-title">What Moonshot <em>actually</em> likes doing.</h2>
+
+      <ul class="tldr-loves-list">
+        <li><span class="n">01</span> Making things, not managing them.</li>
+        <li><span class="n">02</span> Work that gets talked about.</li>
+        <li><span class="n">03</span> Betting on cultural moments early.</li>
+        <li><span class="n">04</span> Crazy collaborations.</li>
+        <li><span class="n">05</span> Format experimentation.</li>
+        <li><span class="n">06</span> Strong opinions in public.</li>
+      </ul>
+
+      <div class="pullquote" style="margin-top: 80px;">
+        <p>"Every agency wants to be Moonshot. <em>But what does Moonshot want?"</em></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block trends-bg">
+    <div class="wrap reveal">
+      <div class="section-label">Part two</div>
+      <h2 class="section-title">What's <em>actually</em> happening in Indian advertising right now.</h2>
+      <p class="section-lede">Four shifts that matter for what you plan next.</p>
+
+      <div class="trend-grid">
+        <div class="trend">
+          <div class="big">01</div>
+          <div class="what">62% of founders cite 'creative fatigue' as their biggest growth bottleneck.</div>
+          <div class="src"><a href="https://www.storyboard18.com/brand-marketing/54-of-d2c-brands-spend-up-to-25-of-marketing-budgets-on-influencers-85597.htm" target="_blank" rel="noopener">Storyboard18</a></div>
+        </div>
+        <div class="trend">
+          <div class="big">02</div>
+          <div class="what">Meta's share is dropping from 70–80% to 40–50%. The freed budget is flowing into always-on brand work.</div>
+          <div class="src"><a href="https://adtric.com/brand-marketing-is-quietly-creeping-back-into-indian-performance-budgets/" target="_blank" rel="noopener">Adtric</a></div>
+        </div>
+        <div class="trend">
+          <div class="big">03</div>
+          <div class="what">India's AI video generation market is valued at USD 34.7 million in 2026, growing fast.</div>
+          <div class="src"><a href="https://www.chasingillusions.com/blog/ai-social-media-video-company-india" target="_blank" rel="noopener">Chasing Illusions</a></div>
+        </div>
+        <div class="trend">
+          <div class="big">04</div>
+          <div class="what">Performance data shows AI ads convert at 85–95% of traditional ad rates when properly executed.</div>
+          <div class="src"><a href="https://atomcomm.in/ai-ad-creation-vs-traditional-production-cost/" target="_blank" rel="noopener">Atom</a></div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <div class="l">What's the chase</div>
+        <p>D2C scaling brands and traditional FMCG are trying to solve <em>two problems</em>:</p>
+        <div class="problems">
+          <div class="p"><strong>A.</strong> Be relevant and visible.</div>
+          <div class="p"><strong>B.</strong> Nobody who can actually write knows how to operate at this new pace.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="section-label">Part three</div>
+        <h2 class="section-title">The Idea Bank.</h2>
+      </div>
+
+      <div class="bank-intro reveal">
+        <p>Moonshot doesn't have to become an agency, build a new business from scratch, or scale by hiring.</p>
+        <p class="aside">(2 boxes of pizza and with the money saved, Moonshot parties in Ibiza.)</p>
+      </div>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">01</div></div>
+        <h3>AI films. A new volume vertical. <em>God-level work at God speed, with God-powered AI.</em></h3>
+        <p class="punch">Economies of scale is the game here.</p>
+        <p class="desc"><strong>Bulk deals:</strong> 5 films × ₹1Cr. One month delivery. Best creative minds on it. Zero capital till project gets commissioned. Founders only step in on scripts and direction approval.</p>
+        <details class="fft">
+          <summary>Food for thought</summary>
+          <div class="content">
+            <ul>
+              <li>Will all clients want AI-based films? Do we lose out on production and writing fees on the existing book?</li>
+              <li>What if clients want just the script. How do the economics work then?</li>
+              <li>Does this take away from Moonshot's creative production expertise as it's known today?</li>
+            </ul>
+          </div>
+        </details>
+      </article>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">02</div></div>
+        <h3>Brand voice as a <em>standalone product.</em></h3>
+        <p class="punch">You are already doing the hard research. Might as well charge for it.</p>
+        <p class="desc">Brand voice is Moonshot's A-game. Every film creates one that didn't exist before and then the brand hits a ceiling, not knowing how to sustain it. Sell the voice, tone, and foundation as a bundle. The client gets a blueprint. Moonshot becomes their go-to for everything content.</p>
+        <p class="desc"><strong>Fractional CMO does the work.</strong> Founders only come in for the strategy sign-off.</p>
+      </article>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">03</div></div>
+        <h3>Content strategy for <em>D2C-first brands.</em></h3>
+        <p class="punch">Why shouldn't brands get it from people who have already cracked the game?</p>
+        <p class="desc">D2C brands have performance heads and brand heads. They have no one connecting brand voice, content thesis, and execution.</p>
+        <p class="desc">The deliverable is built like a <strong>manifesto and roadmap</strong>.</p>
+        <p class="desc"><strong>Per project: ₹45–50L.</strong> Upside: Moonshot also does the production now that they have told the brand what spaces to explore.</p>
+        <p class="smallnote">Note: Base-level consultancy firms charge ₹35–40L for 2–3 months of engagement.</p>
+      </article>
+
+      <article class="idea reveal">
+        <div class="head"><div class="num">04</div></div>
+        <h3>Creator-led content creation.</h3>
+        <p class="punch">Buzzing quality control — for brands that can't crack creator content alone.</p>
+        <p class="desc">Big traditional brands can't crack creator-led content. Millions of views without the right narrative is attention grabbed and wasted.</p>
+        <p class="desc"><strong>Moonshot owns the brand's creator content operations end-to-end.</strong> Each month: 10 pieces of content, scripted by Moonshot, distributed through Moonshot-selected creators. Strategy + scripts + creator orchestration.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="generate-section">
+    <div class="wrap">
+      <div class="reveal">
+        <p style="font-family: var(--serif); font-size: 22px; font-style: italic; color: var(--ink-soft); margin-bottom: 28px; line-height: 1.4;">
+          One more, just for fun.
+        </p>
+        <button class="generate-btn" onclick="revealIdea('tldr')">
+          <span class="spark">✦</span>
+          Click here to generate a new IP idea
+          <span class="spark">✦</span>
+        </button>
+      </div>
+
+      <div class="generate-reveal" id="ideaReveal-tldr">
+        <div class="surprise-idea">
+          <div class="placeholder"><strong style="color: var(--accent); font-style: normal;">Notes</strong> (placeholder name)</div>
+          <h3>By the time a brand briefs an agency, <em>80% of the bad decisions are already locked in.</em></h3>
+          <p class="desc">Wrong product. Wrong audience. Wrong claim.</p>
+          <p class="desc"><strong>Where does Moonshot come in?</strong></p>
+          <p class="desc">They can tell a founder: <em>"Your problem isn't your ad. It's that nobody wants to buy what you are selling, the way you are selling it."</em></p>
+          <div class="pricing-line">
+            <em>8 hours.</em> Moonshot in the room. <em>₹10L flat.</em> 10 founders a year.
+          </div>
+          <p class="desc">End of the year: package it into a branded content series.</p>
+          <details class="fft" style="margin-top: 28px;">
+            <summary>Food for thought</summary>
+            <div class="content">
+              <ul>
+                <li>Will founders pay this much for a workshop?</li>
+                <li>Is it a classroom now? You already tell them what their brand is and isn't during briefing conversations for free.</li>
+                <li>Should the founders spend time on this rather than writing more?</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="close">
+    <div class="wrap">
+      <div class="big">This is a starting point for a conversation about what Moonshot <em>becomes next.</em></div>
+      <div class="punchline">Moonshot. Industry mein sabki dukaan band karne ke baad:</div>
+      <div class="video-wrap">
+        <iframe src="https://www.youtube.com/embed/ToA2bbGulcg" title="Moonshot reference" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <div class="meta">Altamash · May 2026 · Notes for Moonshot</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  function openView(view) {
+    document.getElementById('landing').classList.add('hidden');
+    document.getElementById('view-' + view).classList.add('active');
+    document.getElementById('topnav').classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setTimeout(initReveal, 100);
+  }
+
+  function goBack() {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('topnav').classList.remove('visible');
+    document.getElementById('landing').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  let obs;
+  function initReveal() {
+    if (obs) obs.disconnect();
+    obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+    );
+    document.querySelectorAll('.view.active .reveal:not(.in)').forEach((el) => obs.observe(el));
+  }
+
+  function revealIdea(viewKey) {
+    const reveal = document.getElementById('ideaReveal-' + viewKey);
+    const btn = document.querySelector('#view-' + viewKey + ' .generate-btn');
+    reveal.classList.add('shown');
+    btn.innerHTML = '<span class="spark">✦</span> Idea generated ✦';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    btn.style.cursor = 'default';
+    setTimeout(() => {
+      reveal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 400);
+  }
+</script>
+
+</body>
+</html>
